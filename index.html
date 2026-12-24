@@ -518,5 +518,62 @@ function finish(auto){
 
 S?openW():home();
 </script>
+<script>
+(()=>{
+// новый план
+const old={B:PLAN.B.ex,A:PLAN.A.ex,C:PLAN.C.ex};
+const p=(d,name,extra)=>{const e={...old[d].find(x=>x.n.startsWith(name))};delete e.ss;return Object.assign(e,extra)};
+const oh={n:'Разгибание из-за головы (трос), канат',id:'Разгибание из-за головы с канатом',g:'Трицепс, особенно длинная головка',s:3,r:12,rir:'1',rest:75,a:1,t:'Спиной к блоку, локти смотрят вперёд и вверх, внизу полное растяжение'};
+const S1={ss:1};
+PLAN.B.ex=[p('B','Болгарские'),p('B','Жим на плечи'),p('B','Тяга верхнего'),p('B','Жим гантелей лёжа'),p('B','Гиперэкстензия',{s:3}),p('B','Икры',S1),p('B','Разведения'),p('B','Сгибание рук',S1),p('B','Разгибание на блоке')];
+PLAN.A.ex=[p('A','Жим гантелей на наклонной'),p('A','Вертикальная'),p('A','Горизонтальная'),p('A','Сгибание ног'),p('A','Бабочка'),p('A','Разведения'),p('A','Обратная',{s:4}),p('A','Французский',S1),p('A','Молотковые')];
+PLAN.C.ex=[p('C','Жим платформы'),p('C','Жим гантелей сидя'),p('C','Тяга гантелей'),p('C','Разгибание ног',S1),p('C','Сгибание ног'),p('C','Разведения',{s:4,ss:1}),p('C','Икры'),p('C','Бицепс-машина',S1),oh];
+
+ANIM[oh.id]={seg:SIDE,rot:[['w','e']],hl:['s-e'],
+ st:'<line x1="104" y1="20" x2="104" y2="266" stroke="#555" stroke-width="4"/><circle cx="110" cy="150" r="6" fill="none" stroke="#555" stroke-width="3"/>',
+ f:[{h:[184,71],s:[180,92],e:[188,62],w:[164,80],p:[176,152],k:[182,206],a:[180,258],t:[202,262]},{w:[203,36]}],
+ items:[{t:'cable',p:'w',from:[110,150]}],
+ ph:[[0.9,'Разогни руки вверх'],[0.3,'Сожми трицепс'],[1.4,'Медленно за голову'],[0.6,'Растяжение']],
+ cues:'Локти неподвижны и смотрят вперёд · поясницу не прогибай'};
+
+// без разгрузки
+ls.set('deload',false);
+const home0=home;
+home=function(){home0();document.querySelectorAll('#app .day,#app .note').forEach(x=>{if(/разгрузк/i.test(x.textContent))x.remove()})};
+
+// подсказка про вес сразу; суперсет без пары
+const render0=render;
+render=function(){
+  render0();
+  const ex=PLAN[S.day].ex,e=ex[S.i],fb=ls.get('fb:'+K(e),null),wu=document.querySelector('.note.wu');
+  if(wu&&fb)wu.insertAdjacentHTML('afterend',`<div class="note fbk">${FB[fb]}</div>`);
+  if(e.ss&&S.done[S.i+1]>=ex[S.i+1].s){
+    document.querySelector('.meta span').textContent=`запас ${e.rir} · отдых ${fmt(e.rest)}`;
+    const u=document.querySelector('.uni');if(u)u.remove();
+  }
+};
+
+// оценка последнего упражнения
+let left=[];
+const ask=()=>{const b=$('rates'),x=left[0];if(!b)return;b.innerHTML=x?`<div class="card"><div style="margin-bottom:10px">Как прошло «${x.n}»?</div><div class="row"><button onclick="rateLeft(1)">Легко</button><button onclick="rateLeft(2)">Норм</button><button onclick="rateLeft(3)">Тяжело</button></div></div>`:''};
+window.rateLeft=v=>{const x=left.shift();if(x)ls.set('fb:'+x.k,v);ask()};
+const finish0=finish;
+finish=function(auto){
+  const q=S.rq.slice();
+  finish0(auto);
+  if(S)return;
+  left=q;
+  $('app').querySelector('.primary').insertAdjacentHTML('beforebegin','<div id="rates"></div>');
+  ask();
+};
+
+// незаконченная тренировка по старому плану сбрасывается
+const start0=start;
+start=function(d){start0(d);S.v=2;save()};
+if(S&&S.v!==2){S=null;save();$('rest').className=''}
+S?openW():home();
+})();
+</script>
+
 </body>
 </html>
